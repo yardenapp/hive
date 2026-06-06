@@ -202,6 +202,13 @@ export function useKeyboardShortcuts(): void {
       // but allow Ctrl+Tab through for terminal tab cycling.
       const isXtermFocused = target.closest?.('.xterm') !== null
 
+      // Our TipTap editors (chat composer + kanban rich-text editor) own
+      // Tab/Shift+Tab for list indentation. Don't let the build/plan mode toggle
+      // (Tab) hijack them while one is focused. Plain inputs/textareas are
+      // excluded, so Tab still toggles mode in the legacy composer.
+      const isRichEditorFocused =
+        target.closest?.('.tiptap-message-input, .tiptap-rich-editor') != null
+
       for (const { binding, handler, allowInInput } of shortcuts) {
         if (!binding) continue
         if (isInputFocused && !allowInInput) continue
@@ -212,6 +219,7 @@ export function useKeyboardShortcuts(): void {
           !binding.modifiers.includes('ctrl')
         )
           continue
+        if (isRichEditorFocused && binding.key?.toLowerCase() === 'tab') continue
 
         if (eventMatchesBinding(event, binding)) {
           event.preventDefault()

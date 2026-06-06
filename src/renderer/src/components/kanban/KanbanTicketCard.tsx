@@ -548,7 +548,9 @@ export const KanbanTicketCard = memo(function KanbanTicketCard({
         return
       }
 
-      useKanbanStore.getState().setSelectedTicketId(ticket.id)
+      // Open the full-height editor by default (Settings inside it opens the
+      // detailed ticket dialog).
+      useKanbanStore.getState().openEditorDrawer(ticket.id)
     },
     [ticket.id, ticket.worktree_id, ticket.project_id, isArchived, isPinnedMode, recordBoardTelegramTarget]
   )
